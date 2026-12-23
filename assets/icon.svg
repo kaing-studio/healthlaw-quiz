@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#2c5f63"/>
+  <rect x="28" y="28" width="456" height="456" rx="88" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="6"/>
+  <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 法典天平立柱与底座 -->
+    <line x1="256" y1="108" x2="256" y2="394" stroke-width="20"/>
+    <line x1="178" y1="394" x2="334" y2="394" stroke-width="22"/>
+    <!-- 天平横梁 -->
+    <line x1="128" y1="176" x2="384" y2="176" stroke-width="20"/>
+    <!-- 顶部医法圆环 -->
+    <circle cx="256" cy="128" r="20" stroke-width="16"/>
+    <!-- 左秤盘 -->
+    <path d="M128 176 L92 268 L164 268 Z" stroke-width="14"/>
+    <path d="M84 268 C94 300, 162 300, 172 268" stroke-width="16"/>
+    <!-- 右秤盘 -->
+    <path d="M384 176 L348 268 L420 268 Z" stroke-width="14"/>
+    <path d="M340 268 C350 300, 418 300, 428 268" stroke-width="16"/>
+    <!-- 中央医学十字点缀 -->
+    <line x1="256" y1="252" x2="256" y2="312" stroke-width="18"/>
+    <line x1="226" y1="282" x2="286" y2="282" stroke-width="18"/>
+  </g>
+</svg>

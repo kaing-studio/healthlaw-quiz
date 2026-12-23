@@ -1,0 +1,17 @@
+{
+  "name": "卫生法规错题集 · 主动回忆自测台",
+  "short_name": "卫生法规",
+  "description": "《卫生法规》阶段测试全量主动回忆自测台，覆盖医疗损害法律制度与药品管理法，配齐法条解析、易混辨析、速记口诀、防盲从提示与 18 组高频法条对比卡",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#2c5f63",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

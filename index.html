@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2c5f63" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="卫生法规" />
+  <title>卫生法规错题集 · 主动回忆自测台</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="assets/styles.css?v=my01lvya" />
+  <link rel="stylesheet" href="assets/gate.css?v=my01lvya" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="18" y2="30"/>
+            <line x1="11.5" y1="30" x2="24.5" y2="30" stroke-width="2.3"/>
+            <line x1="7.5" y1="12" x2="28.5" y2="12"/>
+            <path d="M7.5 12 L4.5 20 L10.5 20 Z" stroke-width="1.6"/>
+            <path d="M28.5 12 L25.5 20 L31.5 20 Z" stroke-width="1.6"/>
+            <line x1="18" y1="18.5" x2="18" y2="24.5" stroke-width="2.2"/>
+            <line x1="15" y1="21.5" x2="21" y2="21.5" stroke-width="2.2"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>卫生法规错题集</h1>
+          <span class="brand-sub">主动回忆 · 间隔复测</span>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="主导航">
+        <button class="nav-btn active" data-view="dashboard">总览</button>
+        <button class="nav-btn" data-view="quiz">选择题自测</button>
+        <button class="nav-btn" data-view="contrast">易混对比卡</button>
+        <button class="nav-btn" data-view="bank">错题本</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="subject-switcher" id="subjectSwitcher">
+          <button type="button" class="btn btn-outline btn-sm subject-btn" id="btnToggleSubjects" aria-expanded="false" title="切换到其他学科错题集">
+            <span>科目</span><span class="caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="subject-menu hidden" id="subjectMenu" role="menu"></div>
+        </div>
+        <button class="btn btn-outline btn-sm cloud-btn" id="btnOpenCloudSync" title="手机与电脑专属口令云同步">
+          <span class="cloud-dot" id="cloudDot"></span>
+          <span id="cloudBtnText">云同步</span>
+        </button>
+        <button class="btn btn-primary btn-sm" id="btnOpenAddModal">+ 录新题</button>
+        <button class="btn btn-ghost btn-icon" id="btnToggleTheme" title="切换素纸黛青 / 深夜石黛主题" aria-label="切换明暗主题">
+          <span id="themeIcon">☾</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== 视图 1：总览 ==================== -->
+    <section id="view-dashboard" class="view active">
+      <div id="dashboardResumeWrap" class="hidden"></div>
+      <div class="hero-strip">
+        <div>
+          <p class="eyebrow">HEALTH LAW MASTERY DESK</p>
+          <h2>随时抽测，把医疗损害归责、药品法条与期限数字牢记于心</h2>
+          <p class="muted" id="heroSummaryText">正在加载题库与复习状态...</p>
+        </div>
+        <div class="hero-cta">
+          <button class="btn btn-primary btn-lg" id="btnQuickSmartReview">开始今日复测</button>
+          <button class="btn btn-outline" id="btnQuickContrastDeck">易混法条对比卡</button>
+          <button class="btn btn-outline btn-star" id="btnQuickStarredDrill">
+            <span class="star-icon" aria-hidden="true">★</span>
+            <span id="quickStarredText">我的收藏 (0)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="dashboardStats">
+        <!-- JS 动态渲染 -->
+      </div>
+
+      <div class="section-head">
+        <h3>选择自测模式</h3>
+        <span class="muted small">连续答对 3 次并经复测验证才会晋级「已掌握」；答错立即降回「薄弱」</span>
+      </div>
+
+      <div class="mode-grid">
+        <article class="mode-card" data-launch="smart">
+          <div class="mode-badge badge-amber">推荐优先</div>
+          <h4>今日智能复测</h4>
+          <p>按间隔重复算法，优先抽出「已到期复测」与「薄弱错题」，专治归责原则、期限数字与新旧法条记混。</p>
+          <div class="mode-meta" id="metaSmartCount">-- 题待测</div>
+        </article>
+
+        <article class="mode-card" data-launch="weak">
+          <div class="mode-badge badge-red">精准歼灭</div>
+          <h4>薄弱错题专攻</h4>
+          <p>只刷当前标为薄弱或近期答错的题目，集中攻破过错推定、假劣药判定、审批层级与罚款倍数等高频坑。</p>
+          <div class="mode-meta" id="metaWeakCount">-- 题薄弱</div>
+        </article>
+
+        <article class="mode-card" data-launch="contrast">
+          <div class="mode-badge badge-green">横向排坑</div>
+          <h4>易混法条与数字对比卡</h4>
+          <p>18 组高频法条、期限天数、GXP 缩写与新旧法防盲从横向对照，支持翻转抽测、A4 打印与一键刷原题。</p>
+          <div class="mode-meta" id="metaContrastCount">18 组易混对比</div>
+        </article>
+
+        <article class="mode-card" data-launch="random">
+          <div class="mode-badge badge-teal">模拟抽考</div>
+          <h4>全库随机抽测</h4>
+          <p>默认打乱选项顺序防止“背位置”，支持限时模拟考、交卷诊断报告与一键重做错题。</p>
+          <div class="mode-meta" id="metaChoiceCount">-- 道选择题</div>
+        </article>
+      </div>
+
+      <div class="panel">
+        <div class="section-head compact">
+          <h3>各章节掌握度</h3>
+          <span class="muted small">点击任意章节直接开始防漏专项自测（搜「原卷瑕疵」可专看 8 处新旧法/原卷差异防盲从提示）</span>
+        </div>
+        <div class="chapter-list" id="chapterProgressList">
+          <!-- JS 动态渲染 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 2：选择题自测 ==================== -->
+    <section id="view-quiz" class="view">
+      <div id="quizResumeWrap" class="hidden"></div>
+      <!-- 配置栏 -->
+      <div class="panel quiz-setup" id="quizSetupPanel">
+        <div class="section-head compact">
+          <h3>选择题自测配置</h3>
+          <span class="muted small">当前覆盖《卫生法规》第五章医疗损害法律制度 + 第六章药品管理法（100 题，后续可无缝增补章节）</span>
+        </div>
+        <div class="setup-grid">
+          <label class="field">
+            <span>抽题范围</span>
+            <select id="quizScope">
+              <option value="smart">今日智能复测（到期 + 薄弱 + 未测）</option>
+              <option value="coverage">防漏优先（未测 / 未掌握优先，不漏题）</option>
+              <option value="repeat">高频重点 / 防盲从（高频考点与原卷瑕疵）</option>
+              <option value="starred">★ 仅我的收藏</option>
+              <option value="weak">仅薄弱错题</option>
+              <option value="untested">仅未测新题</option>
+              <option value="all">全库纯随机打乱</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>章节筛选</span>
+            <select id="quizChapter">
+              <option value="ALL">全部章节</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>题型筛选</span>
+            <select id="quizSubtype">
+              <option value="ALL">全部题型（单选 / 案例 / 多选）</option>
+              <option value="single">仅常规单选题</option>
+              <option value="case">仅案例分析题</option>
+              <option value="multiple">仅多选题</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>本次题量</span>
+            <select id="quizLimit">
+              <option value="5">5 题（快速抽测）</option>
+              <option value="10" selected>10 题（标准自测）</option>
+              <option value="20">20 题（强化训练）</option>
+              <option value="30">30 题（套卷模拟）</option>
+              <option value="50">50 题（整章全真模拟）</option>
+              <option value="999">全部符合条件的题</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="exam-mode-row">
+          <div class="exam-mode-left">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="quizExamMode" />
+              <span><strong>开启限时模拟考模式</strong>（交卷统一判分 · 含答题卡与存疑标记）</span>
+            </label>
+            <label class="exam-duration-wrap hidden" id="examDurationWrap">
+              <span>考试时长</span>
+              <select id="quizExamMinutes">
+                <option value="15">15 分钟</option>
+                <option value="30" selected>30 分钟（50题推荐）</option>
+                <option value="45">45 分钟</option>
+                <option value="60">60 分钟（100题全真）</option>
+              </select>
+            </label>
+          </div>
+          <span class="muted small">手机端切后台自动断点保存，不怕刷新丢进度</span>
+        </div>
+
+        <div class="quick-packs-bar" id="quizQuickPacks">
+          <span class="quick-packs-label">快捷刷卷：</span>
+          <button type="button" class="pack-chip is-hot" data-pack="caution">⚠ 防盲从·原卷/新旧法差异 (8)</button>
+          <button type="button" class="pack-chip" data-pack="highfreq">★ 核心高频考点与数字</button>
+          <button type="button" class="pack-chip" data-pack="第五章 医疗损害法律制度-阶段测试">第五章 · 医疗损害法律制度 (50)</button>
+          <button type="button" class="pack-chip" data-pack="第六章 药品管理法及其实施条例">第六章 · 药品管理法及其实施条例 (50)</button>
+        </div>
+
+        <div class="setup-footer">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="quizShuffleOptions" checked />
+            <span>打乱选项顺序（防背 A/B/C/D/E 位置）</span>
+          </label>
+          <div class="setup-actions">
+            <span class="muted small" id="quizMatchPreview">匹配 -- 题</span>
+            <button class="btn btn-primary" id="btnStartQuiz">开始自测</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 答题主区域 -->
+      <div class="quiz-arena hidden" id="quizArena">
+        <div class="arena-bar">
+          <div class="arena-progress-info">
+            <span class="pill" id="quizIndexBadge">第 1 / 10 题</span>
+            <span class="pill pill-muted" id="quizChapterBadge">医疗损害法律制度</span>
+            <span class="pill pill-outline" id="quizTypeBadge">单选题</span>
+            <span class="status-dot-label" id="quizMasteryBadge">未测</span>
+          </div>
+          <div class="arena-actions">
+            <span class="exam-timer-pill hidden" id="examTimerPill" title="模拟考剩余时间">⏱ 30:00</span>
+            <button type="button" class="btn btn-outline btn-sm btn-flag hidden" id="btnFlagQuestion" title="标记存疑，交卷前重点复查">🚩 存疑</button>
+            <button type="button" class="btn btn-outline btn-sm btn-star" id="btnToggleStar" title="收藏本题以便重点复习（快捷键 S）">
+              <span class="star-icon" aria-hidden="true">☆</span>
+              <span class="star-text">收藏</span>
+            </button>
+            <button type="button" class="btn btn-primary btn-sm hidden" id="btnSubmitExamNow">交卷判分</button>
+            <button class="btn btn-ghost btn-sm" id="btnQuitQuiz">结束本次自测</button>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="quizProgressFill" style="width: 0%"></div>
+        </div>
+
+        <article class="question-card" id="questionCard">
+          <div class="question-tags" id="quizTags"></div>
+          <h3 class="question-stem" id="quizStem"></h3>
+          <div class="question-figure-wrap hidden" id="quizFigureWrap"></div>
+          <p class="multi-hint hidden" id="quizMultiHint">本题为多选题：请勾选所有正确选项后点击「确认提交」</p>
+
+          <div class="options-list" id="quizOptions"></div>
+
+          <div class="question-actions">
+            <div class="kbd-hint muted small">快捷键：1~5 选答案 · Enter 提交/下一题 · ←/→ 切题 · S 收藏</div>
+            <div class="action-group">
+              <button type="button" class="btn btn-outline btn-prev-q" id="btnPrevQuestion" disabled>← 上一题</button>
+              <button class="btn btn-primary" id="btnSubmitAnswer">确认提交</button>
+              <button class="btn btn-primary hidden" id="btnNextQuestion">下一题 →</button>
+            </div>
+          </div>
+
+          <!-- 解析区 -->
+          <div class="explanation-box hidden" id="quizExplanation">
+            <div class="result-banner" id="quizResultBanner"></div>
+            <div class="caution-callout hidden" id="expCautionWrap">
+              <strong>⚠ 原卷瑕疵 / 新旧法提示：</strong><span id="expCautionText"></span>
+            </div>
+
+            <div class="exp-block">
+              <div class="exp-label">核心法条与解析</div>
+              <p id="expAnalysis"></p>
+            </div>
+
+            <div class="exp-block exp-compare hidden" id="expCompareWrap">
+              <div class="exp-label">易混辨析</div>
+              <p id="expComparison"></p>
+            </div>
+
+            <div class="exp-block exp-mnemonic hidden" id="expMnemonicWrap">
+              <div class="exp-label">速记口诀</div>
+              <p id="expMnemonic"></p>
+            </div>
+
+            <div class="mistake-note-box">
+              <div class="exp-label">个人错因标记与复盘笔记（自动保存）</div>
+              <div class="tag-selector" id="quizMistakeTags"></div>
+              <textarea id="quizUserNote" rows="2" placeholder="写下哪个法条归责、期限天数或罚款倍数容易记混，下次复测会提醒你..."></textarea>
+            </div>
+          </div>
+        </article>
+
+        <!-- 模拟考迷你答题卡 -->
+        <div class="exam-sheet-panel hidden" id="examSheetPanel">
+          <div class="exam-sheet-head">
+            <strong style="font-size:0.88rem">模拟考答题卡（点击题号自由跳转）</strong>
+            <div class="exam-sheet-legend">
+              <span id="examAnsweredStat">已答 0 / 0</span>
+              <span>· 橙点=存疑</span>
+            </div>
+          </div>
+          <div class="exam-sheet-grid" id="examSheetGrid"></div>
+        </div>
+      </div>
+
+      <!-- 交卷报告 -->
+      <div class="panel quiz-summary hidden" id="quizSummary">
+        <div class="summary-head">
+          <div>
+            <p class="eyebrow">SESSION REPORT</p>
+            <h3 id="summaryTitle">本次自测完成</h3>
+            <p class="muted" id="summarySubtitle"></p>
+          </div>
+          <div class="score-ring" id="summaryScoreRing">0%</div>
+        </div>
+        <div class="summary-stats" id="summaryStats"></div>
+        <div class="summary-chapter-diag hidden" id="summaryChapterDiag"></div>
+        <div class="summary-actions">
+          <button class="btn btn-primary hidden" id="btnRetryWrong">只重做本次错题</button>
+          <button class="btn btn-outline" id="btnBackToQuizSetup">重新配置抽题</button>
+          <button class="btn btn-ghost" id="btnSummaryToHome">返回总览</button>
+        </div>
+        <div class="summary-review-list" id="summaryReviewList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 3：易混法条与数字对比卡 ==================== -->
+    <section id="view-contrast" class="view">
+      <div class="panel contrast-toolbar">
+        <div class="contrast-controls">
+          <label class="field inline">
+            <span>分类</span>
+            <select id="ccCategory">
+              <option value="ALL">全部分类</option>
+            </select>
+          </label>
+          <label class="field inline">
+            <span>范围</span>
+            <select id="ccScope">
+              <option value="smart">智能复测优先</option>
+              <option value="weak">仅薄弱卡片</option>
+              <option value="all">全部对比卡</option>
+            </select>
+          </label>
+          <div class="segmented" role="group" aria-label="显示方式">
+            <button type="button" class="seg-btn active" data-cc-mode="flip">翻转抽测卡</button>
+            <button type="button" class="seg-btn" data-cc-mode="sheet">考前总览表</button>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div class="muted small" id="ccCounter">0 / 0</div>
+          <button type="button" class="btn btn-outline btn-sm" id="btnPrintContrast" title="自动切换考前总览表并唤起洁净 A4 打印 / 存 PDF">🖨 考前 A4 打印</button>
+        </div>
+      </div>
+
+      <!-- 翻转抽测舞台 -->
+      <div class="contrast-stage" id="ccFlipStage">
+        <article class="contrast-card" id="contrastCardBox" tabindex="0">
+          <div class="fc-head">
+            <div class="fc-badges">
+              <span class="pill pill-muted" id="ccCategoryBadge">分类</span>
+              <span class="status-dot-label" id="ccMasteryBadge">未测</span>
+            </div>
+            <div class="cc-nav-mini">
+              <button type="button" class="btn btn-ghost btn-sm" id="btnCcPrev">← 上一组</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnCcNext">下一组 →</button>
+            </div>
+          </div>
+
+          <div class="cc-front" id="ccFront">
+            <p class="fc-category" id="ccFrontTag">横向对比 · 主动回忆</p>
+            <h2 class="cc-title" id="ccTitle"></h2>
+            <p class="cc-prompt" id="ccPrompt"></p>
+            <button type="button" class="btn btn-primary btn-lg" id="btnRevealContrast">翻开核对横向对比表（空格）</button>
+          </div>
+
+          <div class="cc-back hidden" id="ccBack">
+            <div class="cc-back-head">
+              <div>
+                <h3 id="ccBackTitle"></h3>
+                <span class="muted small">重点盯住每一行的“精准法条、时间数字与高危避坑点”</span>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="btnDrillRelated">刷本组关联原题 →</button>
+            </div>
+
+            <div class="contrast-table-wrap">
+              <table class="contrast-table">
+                <thead>
+                  <tr>
+                    <th>法条 / 维度</th>
+                    <th>精准规定与数字</th>
+                    <th>避坑提醒</th>
+                  </tr>
+                </thead>
+                <tbody id="ccTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="exp-block exp-mnemonic" id="ccMnemonicBox">
+              <div class="exp-label">一口气背下来</div>
+              <p id="ccMnemonic"></p>
+            </div>
+
+            <div class="fc-note-inline">
+              <input type="text" id="ccUserNote" placeholder="记一句自己的防混钩子（自动保存并随云同步）..." />
+            </div>
+
+            <div class="fc-rating-bar">
+              <span class="muted small">诚实自评，决定下次复测间隔（快捷键 1 / 2 / 3）：</span>
+              <div class="rating-btns">
+                <button type="button" class="btn btn-danger-soft" data-cc-rate="wrong">1 记混了（标薄弱）</button>
+                <button type="button" class="btn btn-amber-soft" data-cc-rate="hard">2 有点模糊（1天后）</button>
+                <button type="button" class="btn btn-green-soft" data-cc-rate="correct">3 彻底分清（推进掌握）</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- 考前平铺总览表 -->
+      <div class="print-sheet-header">
+        <h2>卫生法规 · 高频易混法条与数字考前速查总览（18 组）</h2>
+        <p>覆盖第五章《医疗损害法律制度》与第六章《药品管理法及其实施条例》核心法条、期限倍数及防盲从差异提示</p>
+      </div>
+      <div class="contrast-sheet-list hidden" id="ccSheetList"></div>
+
+      <div class="empty-state hidden" id="ccEmpty">
+        <h3>当前筛选下没有易混对比卡</h3>
+        <p class="muted">可以切换为「全部对比卡」查看全部 18 组卫生法规高频法条与数字对照。</p>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 4：错题本管理 ==================== -->
+    <section id="view-bank" class="view">
+      <div class="panel bank-toolbar">
+        <div class="bank-filters">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input type="search" id="bankSearch" placeholder="支持简称与法条关键词，如：过错推定 / 假药 / 劣药 / MAH / GSP / 30年 / 原卷瑕疵..." autocomplete="off" />
+            <button type="button" class="search-clear hidden" id="btnClearSearch" aria-label="清空搜索">✕</button>
+          </div>
+          <select id="bankChapterFilter">
+            <option value="ALL">全部章节</option>
+          </select>
+          <select id="bankSubtypeFilter">
+            <option value="ALL">全部题型</option>
+            <option value="single">仅常规单选题</option>
+            <option value="case">仅案例分析题</option>
+            <option value="multiple">仅多选题</option>
+          </select>
+          <select id="bankStatusFilter">
+            <option value="ALL">全部掌握度</option>
+            <option value="starred">★ 仅已收藏</option>
+            <option value="weak">薄弱</option>
+            <option value="learning">巩固中</option>
+            <option value="mastered">已掌握</option>
+            <option value="untested">未测</option>
+          </select>
+        </div>
+
+        <div class="bank-tools">
+          <button class="btn btn-primary btn-sm" id="btnBankCloudSync">☁ 口令云同步</button>
+          <button class="btn btn-outline btn-sm" id="btnToggleAllDetails" title="考前快速通读全部答案、易混辨析与口诀">展开全部解析（背题模式）</button>
+          <button class="btn btn-outline btn-sm" id="btnCopySyncCode" title="离线备用：生成进度同步码">离线同步码</button>
+          <button class="btn btn-outline btn-sm" id="btnPasteSyncCode" title="离线备用：粘贴同步码恢复">粘贴同步码</button>
+          <button class="btn btn-outline btn-sm" id="btnExportJson">导出备份 JSON</button>
+          <button class="btn btn-outline btn-sm" id="btnExportBankJs" title="导出完整题库为 bank.js，可直接覆盖 data/bank.js">导出 bank.js</button>
+          <label class="btn btn-outline btn-sm file-btn">
+            导入 JSON
+            <input type="file" id="inputImportJson" accept=".json" hidden />
+          </label>
+          <button class="btn btn-danger-ghost btn-sm" id="btnResetAllProgress">重置学习进度</button>
+        </div>
+      </div>
+
+      <div class="bank-summary-bar">
+        <div class="bank-summary-line muted small" id="bankCountLine">共 0 条记录</div>
+        <button class="btn btn-primary btn-sm hidden" id="btnQuizFiltered">刷当前筛选的 0 道选择题 →</button>
+      </div>
+      <div class="bank-list" id="bankList"></div>
+    </section>
+  </main>
+
+  <!-- ==================== 弹窗：新增 / 编辑题目 ==================== -->
+  <div class="modal-backdrop hidden" id="editorModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalTitle">录入新错题</h3>
+        <button class="btn btn-ghost btn-icon" id="btnCloseModal" aria-label="关闭">✕</button>
+      </div>
+
+      <form id="itemForm" class="modal-body">
+        <input type="hidden" id="editItemId" />
+        <div class="form-row two">
+          <label class="field">
+            <span>题型</span>
+            <select id="formSubtype">
+              <option value="single">常规单选题</option>
+              <option value="case">案例分析题</option>
+              <option value="multiple">多选题</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>所属章节 *</span>
+            <input type="text" id="formChapter" list="chapterDatalist" placeholder="选择已有章节，或直接输入新章节名" />
+            <datalist id="chapterDatalist"></datalist>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>知识点标签（用空格或逗号分隔）</span>
+          <input type="text" id="formTags" placeholder="例如：民法典 过错推定 假药 劣药 MAH" />
+        </label>
+
+        <label class="field">
+          <span>题干内容 *</span>
+          <textarea id="formStem" rows="3" placeholder="输入完整题干..."></textarea>
+        </label>
+
+        <div class="field">
+          <span>选项（勾选左侧复选框设为正确答案，多选题勾选多项，留空项自动忽略）*</span>
+          <div class="option-editor-list" id="optionEditorList">
+            <div class="opt-edit-row"><label class="opt-ans-check"><input type="checkbox" value="A" /> A</label><input type="text" data-opt="A" placeholder="选项 A 内容" /></div>
+            <div class="opt-edit-row"><label class="opt-ans-check"><input type="checkbox" value="B" /> B</label><input type="text" data-opt="B" placeholder="选项 B 内容" /></div>
+            <div class="opt-edit-row"><label class="opt-ans-check"><input type="checkbox" value="C" /> C</label><input type="text" data-opt="C" placeholder="选项 C 内容" /></div>
+            <div class="opt-edit-row"><label class="opt-ans-check"><input type="checkbox" value="D" /> D</label><input type="text" data-opt="D" placeholder="选项 D 内容" /></div>
+            <div class="opt-edit-row"><label class="opt-ans-check"><input type="checkbox" value="E" /> E</label><input type="text" data-opt="E" placeholder="选项 E 内容（可选）" /></div>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>核心法条与解析 *</span>
+          <textarea id="formAnalysis" rows="3" placeholder="解释为什么选这个答案，写出法条依据或法律逻辑..."></textarea>
+        </label>
+        <label class="field">
+          <span>易混辨析（可选）</span>
+          <textarea id="formComparison" rows="2" placeholder="和哪组相近法条/期限/罚款倍数最容易记串？写在这里..."></textarea>
+        </label>
+        <label class="field">
+          <span>速记口诀（可选）</span>
+          <input type="text" id="formMnemonic" placeholder="一句话记住核心考点" />
+        </label>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btnCancelModal">取消</button>
+          <button type="submit" class="btn btn-primary">保存到错题集</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 专属口令云同步弹窗 -->
+  <div class="modal-backdrop hidden" id="cloudSyncModal" role="dialog" aria-modal="true" aria-labelledby="cloudModalTitle">
+    <div class="modal-card" style="max-width: 500px;">
+      <div class="modal-head">
+        <h3 id="cloudModalTitle">专属口令云同步（手机 ↔ 电脑）</h3>
+        <button class="btn btn-ghost btn-icon" id="btnCloseCloudModal" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted small" style="margin:0">
+          设置一个<strong>只有你自己知道的私人口令</strong>（4~50 位），在手机和电脑输入同一个口令即可双向智能合并进度。<strong>可直接复用你其他科目的同款口令，各科云端数据按独立命名空间自动隔离、互不干扰</strong>；不填口令默认纯本地独立刷题。
+        </p>
+
+        <label class="field">
+          <span>我的专属同步口令（4~50 位）</span>
+          <div class="passphrase-row">
+            <input type="password" id="cloudPassphraseInput" placeholder="例如：kaing2026（请记住并保密）" autocomplete="off" />
+            <button type="button" class="btn btn-outline btn-sm" id="btnTogglePassVis">显示</button>
+          </div>
+        </label>
+
+        <label class="checkbox-inline">
+          <input type="checkbox" id="cloudAutoSyncToggle" checked />
+          <span>答题、收藏、写笔记或打开网页时自动双向同步</span>
+        </label>
+
+        <div class="cloud-status-box" id="cloudSyncStatusBox">
+          当前状态：未开启云同步（纯本地存储）
+        </div>
+
+        <div class="modal-footer" style="justify-content: space-between; flex-wrap: wrap;">
+          <button type="button" class="btn btn-danger-ghost btn-sm hidden" id="btnDisconnectCloud">退出云同步</button>
+          <div style="display:flex; gap:8px; margin-left:auto;">
+            <button type="button" class="btn btn-ghost" id="btnCancelCloudModal">关闭</button>
+            <button type="button" class="btn btn-primary" id="btnCloudSyncNow">保存并立即双向同步</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 同步码弹窗（兼容微信与手机浏览器） -->
+  <div class="modal-backdrop hidden" id="syncModal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-head">
+        <h3 id="syncModalTitle">跨端同步做题进度</h3>
+        <button class="btn btn-ghost btn-icon" id="btnCloseSyncModal" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted small" id="syncModalDesc" style="margin:0"></p>
+        <textarea id="syncCodeInput" rows="5" placeholder="粘贴 HEALTHLAW_SYNC_V1:... 同步码"></textarea>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btnCancelSyncModal">关闭</button>
+          <button type="button" class="btn btn-primary" id="btnConfirmSyncAction">确认</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="data/bank.demo.js?v=my01lvya"></script>
+  <script>window.__KAING_GATE_CONFIG = {"subjectId":"healthlaw","subjectName":"卫生法规错题集","repoSlug":"healthlaw-quiz","bankVar":"HEALTHLAW_BANK","vaultUrl":"data/vault.json","vaultGzUrl":"data/vault.gz.my01lvya.json","vaultGzLatestUrl":"data/vault.gz.json","vaultPlainKb":234.2,"vaultGzKb":75.1,"appUrl":"assets/app.js","vaultRev":"my01lvya","demoStats":{"items":15,"choice":15,"flashcard":0,"contrastCards":3},"fullStats":{"items":100,"choice":100,"flashcard":0,"contrastCards":18},"contactTip":"如需获取「七科打包通票」或单科激活码，请联系 VX:k15779829635——Kaing-STUDIO（七科同站输入一次即可全科自动解锁）。"};</script>
+  <script src="assets/gate.js?v=my01lvya"></script>
+</body>
+</html>
