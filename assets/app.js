@@ -310,6 +310,7 @@
   // === KAING_UI_V2_HELPER_START ===
   const V2_SUBJECT_ID = "healthlaw";
   const V2_SUBJECT_NAME = "卫生法规错题集";
+  const V2_SUBJECT_SOURCE = "雨课堂第五、六章阶段测试原卷（医疗损害法律制度 / 药品管理法）+ 18 组法条对比卡";
   const V2_CLOUD_NS = "healthlaw:";
   const NEG_CUE_RE = /(不包括|不属于|不正确|不恰当|不合适|不符合|不具有|不用于|不产生|不出现|不引起|不能|不可|不得|不会|错误的是|错误的说法|说法错误|叙述错误|描述错误|哪项错误|下列错误|除外|不是)/g;
   const INSTANT_JUDGE_KEY = "kaing_instant_judge_v1";
@@ -602,7 +603,22 @@
     toggleBtn.innerHTML = '<span>' + titleStr + '</span><span class="note-toggle-caret">' + (shouldExpand ? "收起 ▴" : "展开 ▾") + "</span>";
   }
 
+  function renderV2SourceStrip() {
+    if (!V2_SUBJECT_SOURCE) return;
+    const summaryEl = document.getElementById("heroSummaryText");
+    if (!summaryEl || !summaryEl.parentNode) return;
+    let strip = document.getElementById("v2SourceStrip");
+    if (!strip) {
+      strip = document.createElement("div");
+      strip.id = "v2SourceStrip";
+      strip.className = "v2-source-strip";
+      summaryEl.insertAdjacentElement("afterend", strip);
+    }
+    strip.innerHTML = "<strong>题库来源：</strong>" + escapeHtml(V2_SUBJECT_SOURCE);
+  }
+
   function renderV2HeroRing(masteryRate, masteredCount, totalCount) {
+    renderV2SourceStrip();
     const strip = document.querySelector("#view-dashboard .hero-strip");
     if (!strip) return;
     let box = document.getElementById("v2HeroRing");
